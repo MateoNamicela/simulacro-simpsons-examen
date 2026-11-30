@@ -58,6 +58,14 @@ watch(pagina, cargar, { immediate: true })
         <TarjetaPersonaje :personaje="personaje" />
       </li>
     </ul>
+
+        <nav v-if="!error" class="paginacion" aria-label="Paginación">
+      <button type="button" :disabled="pagina <= 1 || cargando" @click="pagina--">Anterior</button>
+      <span aria-live="polite">Página {{ pagina }} de {{ totalPaginas }}</span>
+      <button type="button" :disabled="pagina >= totalPaginas || cargando" @click="pagina++">
+        Siguiente
+      </button>
+    </nav>
   </section>
 </template>
 
@@ -81,5 +89,18 @@ watch(pagina, cargar, { immediate: true })
   gap: 16px;
   padding: 0;
   list-style: none;
+}
+
+.paginacion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.paginacion button {
+  padding: 8px 16px;
+  font: inherit;
 }
 </style>
