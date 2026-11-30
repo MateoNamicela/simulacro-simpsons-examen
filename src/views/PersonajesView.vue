@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue' // NUEVO: computed
 import { listarPersonajes } from '@/services/simpsonsApi'
 import TarjetaPersonaje from '@/components/TarjetaPersonaje.vue'
 
@@ -8,6 +8,13 @@ const pagina = ref(1)
 const totalPaginas = ref(1)
 const cargando = ref(false)
 const error = ref('')
+const busqueda = ref('') // NUEVO
+
+// NUEVO: lista filtrada
+const visibles = computed(() => {
+  const texto = busqueda.value.trim().toLowerCase()
+  return personajes.value.filter((p) => p.name.toLowerCase().includes(texto))
+})
 
 async function cargar() {
   cargando.value = true
@@ -30,6 +37,12 @@ watch(pagina, cargar, { immediate: true })
   <section>
     <h2>Personajes</h2>
 
+    <!-- NUEVO: buscador -->
+    <form class="buscador" role="search" @submit.prevent>
+      <label for="busqueda">Buscar por nombre</label>
+      <input id="busqueda" v-model="busqueda" type="search" placeholder="Ej.: Homer" />
+    </form>
+
     <p v-if="cargando" role="status">Cargando…</p>
 
     <div v-else-if="error" role="alert">
@@ -37,8 +50,11 @@ watch(pagina, cargar, { immediate: true })
       <button type="button" @click="cargar">Reintentar</button>
     </div>
 
+    <!-- NUEVO: mensaje sin resultados -->
+    <p v-else-if="!visibles.length">No hay personajes que coincidan con "{{ busqueda }}".</p>
+
     <ul v-else class="grilla">
-      <li v-for="personaje in personajes" :key="personaje.id">
+      <li v-for="personaje in visibles" :key="personaje.id">
         <TarjetaPersonaje :personaje="personaje" />
       </li>
     </ul>
@@ -46,6 +62,19 @@ watch(pagina, cargar, { immediate: true })
 </template>
 
 <style scoped>
+.buscador {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 320px;
+  margin-bottom: 16px;
+}
+
+.buscador input {
+  padding: 8px 12px;
+  font: inherit;
+}
+
 .grilla {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
