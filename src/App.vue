@@ -1,11 +1,25 @@
-<script setup></script>
+<script setup>
+import { RouterView } from 'vue-router'
+</script>
 
 <template>
-  <h1>You did it!</h1>
-  <p>
-    Visit <a href="https://vuejs.org/" target="_blank" rel="noopener">vuejs.org</a> to read the
-    documentation
-  </p>
+  <header class="cabecera">
+    <h1>Los Simpson</h1>
+  </header>
+  <main class="contenido">
+    <RouterView />
+  </main>
 </template>
 
-<style scoped></style>
+<style scoped>
+.cabecera {
+  padding: 16px 24px;
+  background-color: #fde047;
+}
+
+.contenido {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px;
+}
+</style>
